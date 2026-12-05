@@ -1,13 +1,13 @@
 {{- $email := env "CHEZMOI_EMAIL" -}}
 {{- if not $email -}}
-{{-   $email = onepasswordRead "op://Personal/gx6frk74ym7xalzl27mralivtq/git_email" -}}
+{{-   $email = onepasswordRead "op://Personal/nwryetxwkcyurv6gzczq6rnequ/git_email" -}}
 {{- end -}}
 {{- $profile := env "CHEZMOI_PROFILE" -}}
 {{- if not $profile -}}{{- $profile = promptChoiceOnce . "profile" "Profile" (list "personal" "work") "personal" -}}{{- end -}}
 
 {{- $sshRaw := env "CHEZMOI_SSH_HOSTS" -}}
 {{- if not $sshRaw -}}
-{{-   $sshRaw = onepasswordRead "op://Personal/gx6frk74ym7xalzl27mralivtq/ssh_hosts" -}}
+{{-   $sshRaw = onepasswordRead "op://Personal/nwryetxwkcyurv6gzczq6rnequ/ssh_hosts" -}}
 {{- end -}}
 {{- $ssh := $sshRaw | fromJson -}}
 
