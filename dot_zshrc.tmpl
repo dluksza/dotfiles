@@ -26,6 +26,19 @@ if [[ -r /run/current-system/sw/share/zinit/zinit.zsh ]]; then
   # copy of them in conf.d/git_aliases.fish). Highlighting, autosuggestions and
   # fzf bindings come from nix and are already loaded by /etc/zshrc.
   #
+  # The OMZL:: libraries and the cp/brew plugins are the pre-fish set that the
+  # first cut of this file dropped — they are where ll/la/l/md/rd/d, the `...`
+  # and `1`..`9` directory shortcuts, clipcopy/clippaste, the Home/End/Ctrl-arrow
+  # keys and the brew aliases live. brew's own $HOME/.shellenv-style PATH setup
+  # is redundant (/etc/zshrc runs brew shellenv), but its aliases are not.
+  #
+  # Deliberately NOT restored:
+  #   OMZP::colorize  — ccat/cless need pygmentize or chroma, neither installed
+  #   OMZP::git-extras — completion only, and the git-extras CLI is not installed
+  #   OMZP::1password  — dropped in the fish setup; say the word and it is one line
+  #   `unalias gm`    — would take `gm` back from `git merge`, which fish's
+  #                     plugin-git also defined, so that is what you have been using
+  #
   # Caveat: OMZP:: only sources plugins/<name>/<name>.plugin.zsh, not
   # oh-my-zsh's lib/git.zsh. zinit ships git_main_branch/git_develop_branch/
   # _git_log_prettily itself, but NOT git_current_branch — which ggpull/ggpush/
@@ -33,7 +46,12 @@ if [[ -r /run/current-system/sw/share/zinit/zinit.zsh ]]; then
   zinit lucid for \
     blockf atpull'zinit creinstall -q .' \
     zsh-users/zsh-completions \
+    OMZL::directories.zsh \
+    OMZL::clipboard.zsh \
+    OMZL::key-bindings.zsh \
     OMZP::git \
+    OMZP::cp \
+    OMZP::brew \
     OMZP::flutter \
     OMZP::alias-finder
 fi
@@ -53,14 +71,51 @@ fi
 autoload -Uz compinit && compinit
 zstyle ':completion:*' menu no
 
-# ─── history ─────────────────────────────────────────────────────────────────
-# Sizes and HISTFILE come from /etc/zshrc (programs.zsh.histSize = 5000).
-setopt appendhistory sharehistory hist_ignore_all_dups hist_save_no_dups \
-       hist_find_no_dups hist_verify
+# Coloured file/completion listings. The old setup got LS_COLORS from the
+# trapd00r/LS_COLORS zinit plugin, whose atload set exactly this zstyle; without
+# it the completion menu came back monochrome. Prefer that curated database while
+# it is still cached, else fall back to dircolors — both work with uutils ls, and
+# neither needs a network fetch on a fresh machine.
+if [[ -z ${LS_COLORS:-} ]]; then
+  if [[ -r ~/.local/share/zinit/plugins/trapd00r---LS_COLORS/clrs.zsh ]]; then
+    source ~/.local/share/zinit/plugins/trapd00r---LS_COLORS/clrs.zsh
+  elif (( ${+commands[dircolors]} )); then
+    eval "$(dircolors -b)"
+  fi
+fi
+[[ -n ${LS_COLORS:-} ]] && zstyle ':completion:*:default' list-colors ${(s.:.)LS_COLORS}
 
-# fish has no `!` history expansion; zsh does, and it also fires inside double
-# quotes (`echo "hi!"`), which bites when pasting commit messages. Off = parity.
+# ─── history ─────────────────────────────────────────────────────────────────
+# 20k so the imported fish history is not trimmed to /etc/zshrc's 5000.
+HISTSIZE=20000
+SAVEHIST=20000
+setopt appendhistory sharehistory hist_ignore_all_dups hist_save_no_dups \
+       hist_find_no_dups hist_verify extended_history
+
+# fish has no `!` history expansion; in zsh it also fires inside double quotes.
 unsetopt banghist
+
+# ─── history search ──────────────────────────────────────────────────────────
+# Fish-style Up/Down: only entries starting with the text already on the line.
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search   # Up
+bindkey '^[[B' down-line-or-beginning-search # Down
+bindkey '^[OA' up-line-or-beginning-search   # Up (application cursor mode)
+bindkey '^[OB' down-line-or-beginning-search # Down (application cursor mode)
+
+# /etc/zshrc binds ^R to fzf-history-widget, but it runs *before* this file and
+# OMZL::key-bindings above re-binds ^R to plain incremental search — put fzf back.
+(( ${+widgets[fzf-history-widget]} )) && bindkey '^R' fzf-history-widget
+
+# ─── autosuggestions ─────────────────────────────────────────────────────────
+# Sourced by /etc/zshrc. history = fish-style "last time I ran this".
+ZSH_AUTOSUGGEST_STRATEGY=(history)
+
+# ─── directories ─────────────────────────────────────────────────────────────
+# Type a directory name to enter it (was OMZL::directories.zsh).
+setopt autocd
 
 # ─── prompt ──────────────────────────────────────────────────────────────────
 # starship (nix) renders with ~/.config/starship.toml. Its init installs precmd
@@ -74,6 +129,79 @@ eval "$(mise activate zsh)"   # mise (brew) — keep last: it prepends its shims
 
 # gpg pinentry needs to know the terminal (was `set -g GPG_TTY $(tty)` in fish).
 export GPG_TTY=$(tty)
+
+# ─── terminal title ──────────────────────────────────────────────────────────
+# WezTerm names a tab from the OSC 2 title and falls back to the foreground
+# process name — literally "zsh" — when nothing sends one, which is why every
+# tab used to read zsh. Nothing in /etc/zshrc or starship sets a title, so it is
+# emitted here: the directory name when idle, the program name while a command
+# runs, and a ⇄ host marker for ssh. The remote shell runs this same block, so
+# after connecting the tab keeps naming the host it is actually on.
+#
+# add-zsh-hook, not a bare `precmd()`: starship's init already registers a precmd
+# hook, and defining the function directly would replace it.
+autoload -Uz add-zsh-hook
+
+# First label of $HOST (ziutaPro.local -> ziutaPro); computed once at startup.
+typeset -g _title_host=${${HOST:-$(command hostname -s)}%%.*}
+
+# OSC 2 must end in BEL; a control character in a command line would corrupt the
+# sequence, so they are stripped rather than passed through.
+_title_set() { print -rn -- $'\e]2;'"${1//[[:cntrl:]]/}"$'\a' }
+
+# ssh destination: the first word after `ssh` that is neither a flag nor the
+# value of one. `ssh -p 2222 user@host` -> host, `ssh -v host cmd` -> host.
+_title_ssh_host() {
+  local -a words=(${@[2,-1]})
+  local i=1 w
+  while (( i <= $#words )); do
+    w=$words[i]
+    if [[ $w == -* ]]; then
+      # Flags that consume the next word (-p 22, -i key, -o Opt=val, ...).
+      [[ $w == (-b|-c|-e|-F|-i|-J|-l|-m|-O|-o|-p|-R|-S|-w|-W|-D|-L) ]] && (( i++ ))
+    else
+      print -rn -- ${w##*@}   # drop a user@ prefix
+      return 0
+    fi
+    (( i++ ))
+  done
+  return 1
+}
+
+_title_precmd() {
+  local dir=${PWD:t} prefix=
+  [[ $PWD == $HOME ]] && dir='~'
+  [[ -n $SSH_CONNECTION ]] && prefix="⇄ $_title_host: "
+  _title_set "$prefix$dir"
+}
+
+_title_preexec() {
+  local -a words=(${(z)1})
+  local prog host prefix=
+  [[ -n $SSH_CONNECTION ]] && prefix="⇄ $_title_host: "
+
+  # Skip leading VAR=value assignments and wrapper words, so `FOO=1 sudo make`
+  # titles as make rather than FOO=1. `*=*` rather than an extendedglob pattern
+  # because EXTENDED_GLOB is not set.
+  while (( $#words )); do
+    prog=${words[1]:t}
+    case $prog in
+      *=*|sudo|command|exec|noglob|time|doas|env) shift words ;;
+      *) break ;;
+    esac
+  done
+  prog=${${words[1]:-zsh}:t}
+
+  if [[ $prog == ssh ]]; then
+    host=$(_title_ssh_host ${words})
+    _title_set "⇄ ${host:-?}"
+    return
+  fi
+  _title_set "$prefix$prog"
+}
+
+add-zsh-hook precmd  _title_precmd
+add-zsh-hook preexec _title_preexec
 
 # ─── aliases ─────────────────────────────────────────────────────────────────
 # Flutter / Dart through fvm
@@ -94,6 +222,14 @@ alias jq='jaq'
 alias mls='melos'
 alias mlsck='melos check'
 alias mlsbs='melos bootstrap'
+
+# Coloured grep (was OMZL::grep.zsh in the pre-fish config). --color=auto only
+# emits colour on a terminal, so pipes and scripts are unaffected.
+if echo | grep --color=auto '' >/dev/null 2>&1; then
+  alias grep='grep --color=auto'
+  alias egrep='egrep --color=auto'
+  alias fgrep='fgrep --color=auto'
+fi
 
 # OMZP::git above already provides, with the same behaviour as the fish set:
 #   gpf (git push --force-with-lease --force-if-includes — safer than the fish
