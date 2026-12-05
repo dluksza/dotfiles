@@ -1,5 +1,5 @@
 {{- if eq (dig "profile" "personal" .) "personal" }}
 ["ThePathOfMastery"]
-url = "{{ onepasswordRead "op://Personal/ThePathOfMastery Vault/password" }}"
+url = "{{ onepasswordRead "op://Personal/pmutsgrhzazjk76s4lwdvuy6ce/password" }}"
 type = "git-repo"
 {{- end }}
