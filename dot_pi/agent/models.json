@@ -1,0 +1,120 @@
+{
+  "providers": {
+    "omlx": {
+      "baseUrl": "http://127.0.0.1:11435/v1",
+      "api": "openai-completions",
+      "apiKey": "omlx-96ygdj5cymyzrys7",
+      "authHeader": true,
+      "models": [
+        {
+          "id": "DeepSeek-V4.1-Flash-1017-MLX-Serve-iQ-MLX-Pruned192-2.25bpw",
+          "name": "DeepSeek-V4.1-Flash-1017-MLX-Serve-iQ-MLX-Pruned192-2.25bpw",
+          "reasoning": false,
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 65536,
+          "maxTokens": 32768
+        }
+      ]
+    },
+    "llama-swap": {
+      "modelOverrides": {
+        "deepseek-v4.1-flash": {
+          "maxTokens": 32768
+        },
+        "gemma-4-12b": {
+          "maxTokens": 32768
+        },
+        "gemma-4-26b-a4b": {
+          "maxTokens": 32768
+        },
+        "gemma-4-e4b": {
+          "maxTokens": 32768
+        },
+        "glm-5.3-flash": {
+          "maxTokens": 32768
+        },
+        "kev-4b": {
+          "maxTokens": 32768
+        },
+        "m4/Qwen3.8-27B-OptiQ-4bit": {
+          "maxTokens": 32768
+        },
+        "m4/gemma-4-12B-it-qat-4bit": {
+          "maxTokens": 32768
+        },
+        "m4/gemma-4-26B-A4B-it-OptiQ-4bit": {
+          "maxTokens": 32768
+        },
+        "m4/gemma-4-e4b-it-4bit": {
+          "maxTokens": 32768
+        },
+        "m4/gemma-4-e4b-it-OptiQ-4bit": {
+          "maxTokens": 32768
+        },
+        "m4/kev-4b-mlx-8bit": {
+          "maxTokens": 32768
+        },
+        "m5/Qwen3.6-35B-A3B-6bit": {
+          "maxTokens": 32768
+        },
+        "m5/Qwen3.6-35B-A3B-oQ4e-mtp": {
+          "maxTokens": 32768
+        },
+        "m5/Qwen3.8-27B-OBLITERATED-OptiQ-4bit": {
+          "maxTokens": 32768
+        },
+        "m5/Qwen3.8-27B-oQ4h-mtp": {
+          "maxTokens": 32768
+        },
+        "m5/Qwen3.8-Flash-Next-oQ4h-mtp": {
+          "maxTokens": 32768
+        },
+        "m5/gemma-4-12B-it-qat-OptiQ-4bit": {
+          "maxTokens": 32768
+        },
+        "m5/gemma-4-26B-A4B-it-oQ4e-mtp": {
+          "maxTokens": 32768
+        },
+        "m5/gemma-4-e4b-it-qat-OptiQ-4bit": {
+          "maxTokens": 32768
+        },
+        "m5/kev-4b-mlx-8bit": {
+          "maxTokens": 32768
+        },
+        "qwen3.6-35b-a3b": {
+          "maxTokens": 32768
+        },
+        "qwen3.8-27b": {
+          "maxTokens": 32768
+        },
+        "qwen3.8-flash-next": {
+          "maxTokens": 32768
+        },
+        "ultra/DeepSeek-V4.1-Flash-1017-oQ4e-mtp": {
+          "maxTokens": 32768
+        },
+        "ultra/DeepSeek-V4.1-Flash-1017-oQ4e-ngram-mtp": {
+          "maxTokens": 32768
+        },
+        "ultra/GLM-5.3-Flash-oQ4h-mtp": {
+          "maxTokens": 32768
+        },
+        "ultra/Qwen3.8-Flash-Next-oQ4h-mtp": {
+          "maxTokens": 262144
+        },
+        "ultra/Qwen3.8-Flash-Next-oQ8e-mtp": {
+          "maxTokens": 32768
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "lastChangelogVersion": "1.8.0",
+  "theme": "dark",
+  "packages": [
+    "npm:sift-light",
+    "npm:pi-web-search",
+    "npm:pi-lens",
+    "npm:@danielmeneses/pi-llama-swap",
+    "npm:@tintinweb/pi-subagents",
+    "npm:@eko24ive/pi-ask",
+    "npm:pi-gauge",
+    "npm:@spences10/pi-telemetry"
+  ],
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:sift-light\",\"scope\":\"user\"}": "1.1.2-2",
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.5.3",
+    "{\"source\":\"npm:@tintinweb/pi-subagents\",\"scope\":\"user\"}": "0.26.3",
+    "{\"source\":\"npm:@eko24ive/pi-ask\",\"scope\":\"user\"}": "1.2.0",
+    "{\"source\":\"npm:@spences10/pi-telemetry\",\"scope\":\"user\"}": "0.1.0"
+  },
+  "defaultProvider": "llama-swap",
+  "defaultModel": "ultra/DeepSeek-V4.1-Flash-1017-oQ4e-mtp",
+  "defaultTools": [
+    "+codemode"
+  ],
+  "compaction": {
+    "enabled": true
+  },
+  "terminal": {
+    "showImages": true
+  },
+  "defaultThinkingLevel": "high",
+  "images": {
+    "autoResize": true
+  },
+  "hideThinkingBlock": false
+}
