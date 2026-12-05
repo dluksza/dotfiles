@@ -1,11 +1,15 @@
-{{- $email := promptStringOnce . "email" "Email address" -}}
-{{- /* Profile: seeded non-interactively by bootstrap via CHEZMOI_PROFILE;
-       falls back to an interactive choice. Once written to [data] below,
-       later `chezmoi apply` runs reuse it without prompting. */ -}}
-{{- $profile := env "CHEZMOI_PROFILE" -}}
-{{- if not $profile -}}
-{{-   $profile = promptChoiceOnce . "profile" "Profile" (list "personal" "work") "personal" -}}
+{{- $email := env "CHEZMOI_EMAIL" -}}
+{{- if not $email -}}
+{{-   $email = onepasswordRead "op://Personal/gx6frk74ym7xalzl27mralivtq/git_email" -}}
 {{- end -}}
+{{- $profile := env "CHEZMOI_PROFILE" -}}
+{{- if not $profile -}}{{- $profile = promptChoiceOnce . "profile" "Profile" (list "personal" "work") "personal" -}}{{- end -}}
+
+{{- $sshRaw := env "CHEZMOI_SSH_HOSTS" -}}
+{{- if not $sshRaw -}}
+{{-   $sshRaw = onepasswordRead "op://Personal/gx6frk74ym7xalzl27mralivtq/ssh_hosts" -}}
+{{- end -}}
+{{- $ssh := $sshRaw | fromJson -}}
 
 encryption = "age"
 [age]
@@ -15,6 +19,9 @@ encryption = "age"
 [data]
   email = {{ $email | quote }}
   profile = {{ $profile | quote }}
+  ssh_alpha = { alias = {{ $ssh.alpha.alias | quote }}, host = {{ $ssh.alpha.host | quote }}, port = {{ $ssh.alpha.port | quote }}, user = {{ $ssh.alpha.user | quote }} }
+  ssh_beta = { alias = {{ $ssh.beta.alias | quote }}, host = {{ $ssh.beta.host | quote }}, user = {{ $ssh.beta.user | quote }} }
+  ssh_gamma = { alias = {{ $ssh.gamma.alias | quote }}, host = {{ $ssh.gamma.host | quote }}, user = {{ $ssh.gamma.user | quote }} }
 
 [[textconv]]
   pattern = "**/*.plist"

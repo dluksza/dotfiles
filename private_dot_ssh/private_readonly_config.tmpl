@@ -1,22 +1,32 @@
 ServerAliveInterval 60
-# UseRoaming no
+KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512
+
+Host {{ .ssh_alpha.alias }} blog {{ .ssh_alpha.host }}
+  HostName {{ .ssh_alpha.host }}
+  Port {{ .ssh_alpha.port }}
+  User {{ .ssh_alpha.user }}
+  ForwardAgent yes
+  ControlMaster auto
+  ControlPath ~/.ssh/cm-%r@%h:%p
+  ControlPersist 10m
+
+Host {{ .ssh_beta.alias }}
+  HostName {{ .ssh_beta.host }}
+  User {{ .ssh_beta.user }}
+  ForwardAgent yes
+  ProxyJump {{ .ssh_alpha.alias }}
+  ControlMaster auto
+  ControlPath ~/.ssh/cm-%r@%h:%p
+  ControlPersist 10m
 
 Host localhost 127.0.0.* *.dev
   User root
   StrictHostKeyChecking no
   UserKnownHostsFile=/dev/null
 
-Host blog 46.101.217.164
-  Port {{ onepasswordRead "op://Personal/gx6frk74ym7xalzl27mralivtq/port" }}
-  User {{ onepasswordRead "op://Personal/gx6frk74ym7xalzl27mralivtq/username" }}
-
-Host bitbucket.org
-  AddKeysToAgent yes
-  IdentityFile ~/.ssh/of-bluecode
-
-Host nas datavault
-  HostName 10.11.222.209
-  User lock
+Host {{ .ssh_gamma.alias }}
+  HostName {{ .ssh_gamma.host }}
+  User {{ .ssh_gamma.user }}
 
 Host *
   IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
