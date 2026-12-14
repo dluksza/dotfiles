@@ -38,6 +38,7 @@
     "tfenv"
     "awscli"
     "openapi-generator"
+    "prettier"
   ];
 
   homebrew.casks = [
